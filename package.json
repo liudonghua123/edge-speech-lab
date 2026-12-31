@@ -10,5 +10,19 @@
     "assets:verify": "node scripts/fetch-assets.mjs --verify",
     "assets:all": "node scripts/fetch-assets.mjs --all"
   },
-  "license": "Apache-2.0"
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.36",
+    "@astryxdesign/theme-neutral": "^0.7.36",
+    "@remotion/player": "^4.0.553",
+    "@stylexjs/stylex": "^0.19.2",
+    "driver.js": "^1.14.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.553"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "vite": "^8.4.6"
+  }
 }
