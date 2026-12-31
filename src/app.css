@@ -1,0 +1,165 @@
+/* Astryx 管不到的部分：画布、driver.js 弹层、少量布局微调。 */
+
+:root {
+  --evl-tts: #1c6b4a;
+  --evl-asr: #2f6fde;
+}
+
+[data-theme="dark"] {
+  --evl-tts: #3ea181;
+  --evl-asr: #7ba4f0;
+}
+
+.evl-wave {
+  width: 100%;
+  height: 96px;
+  display: block;
+}
+
+.evl-f0 {
+  width: 100%;
+  height: 110px;
+  display: block;
+}
+
+/* 读音格子（保留原版「米粒」交互） */
+.evl-reading p {
+  margin: 4px 0;
+  line-height: 2.2;
+}
+.evl-cell {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 2px;
+  padding: 2px 5px 4px;
+  border-radius: 8px;
+  transition: background 0.15s;
+}
+.evl-cell i {
+  font-style: normal;
+  font-size: 11px;
+  opacity: 0.65;
+  line-height: 1.2;
+}
+.evl-cell s {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1px;
+  height: 24px;
+}
+.evl-cell s b {
+  width: 3px;
+  min-height: 2px;
+  border-radius: 1.5px;
+  background: var(--evl-tts);
+  opacity: 0.35;
+  transition: opacity 0.1s;
+}
+.evl-cell s b.said {
+  opacity: 1;
+}
+.evl-cell.now {
+  background: color-mix(in srgb, var(--evl-tts) 16%, transparent);
+}
+
+/* 转写输出 */
+.evl-transcript {
+  min-height: 200px;
+  max-height: 46vh;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  line-height: 1.9;
+}
+.evl-w {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 0 1px;
+}
+.evl-w:hover {
+  background: color-mix(in srgb, var(--evl-asr) 14%, transparent);
+}
+.evl-w.now {
+  background: color-mix(in srgb, var(--evl-asr) 22%, transparent);
+}
+.evl-tail {
+  opacity: 0.55;
+}
+.evl-del {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.evl-ins {
+  color: #c0392b;
+  text-decoration: none;
+  font-weight: 600;
+}
+[data-theme="dark"] .evl-ins {
+  color: #ff8a80;
+}
+
+/* CER 条形图 */
+.evl-bars .evl-bar-row {
+  display: grid;
+  grid-template-columns: 34px 1fr 52px;
+  align-items: center;
+  gap: 8px;
+  margin: 3px 0;
+  font-size: 12px;
+}
+.evl-bars .evl-bar-track {
+  height: 8px;
+  border-radius: 4px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  overflow: hidden;
+}
+.evl-bars .evl-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: #c0392b;
+}
+[data-theme="dark"] .evl-bars .evl-bar-fill {
+  background: #ff8a80;
+}
+.evl-bars .evl-bar-fill.zero {
+  background: #2e9e6b;
+}
+
+/* driver.js 弹层跟随主题 */
+.driver-popover.evl-driver {
+  background: var(--color-background-surface, #fff);
+  color: var(--color-text-primary, #24252d);
+  border-radius: 12px;
+}
+.driver-popover.evl-driver .driver-popover-title {
+  font-weight: 600;
+}
+.driver-popover.evl-driver .driver-popover-description {
+  color: var(--color-text-secondary, #6b6e76);
+}
+.driver-popover.evl-driver driver-popover-progress-text,
+.driver-popover.evl-driver .driver-popover-progress-text {
+  color: var(--color-text-secondary, #6b6e76);
+}
+
+/* 状态行 */
+.evl-status {
+  min-height: 22px;
+  font-size: 13px;
+}
+.evl-status[data-level="ok"] {
+  color: #2e9e6b;
+}
+.evl-status[data-level="error"] {
+  color: #c0392b;
+}
+.evl-status[data-level="busy"] {
+  opacity: 0.85;
+}
+[data-theme="dark"] .evl-status[data-level="ok"] {
+  color: #58c493;
+}
+[data-theme="dark"] .evl-status[data-level="error"] {
+  color: #ff8a80;
+}

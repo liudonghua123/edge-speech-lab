@@ -1,14 +1,15 @@
 {
-  "name": "edge-voice-lab",
+  "name": "edge-speech-lab",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "mili-tts × tinyasr 纯浏览器演示：中文语音合成与多语种语音识别都在 WebAssembly 里跑",
   "scripts": {
-    "start": "node serve.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "assets": "node scripts/fetch-assets.mjs",
-    "assets:verify": "node scripts/fetch-assets.mjs --verify",
-    "assets:all": "node scripts/fetch-assets.mjs --all"
+    "assets:verify": "node scripts/fetch-assets.mjs --verify"
   },
   "license": "Apache-2.0",
   "dependencies": {

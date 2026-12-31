@@ -15,7 +15,7 @@ import { dirname, join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fileURLToPath } from "node:url";
-import { MILI, TINYASR_EXTRAS, TINYASR_MODELS, TINYASR_WASM } from "../assets/js/models.js";
+import { MILI, TINYASR_EXTRAS, TINYASR_MODELS, TINYASR_WASM } from "../src/engine/models.js";
 
 const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
 const args = process.argv.slice(2);

@@ -1,90 +1,133 @@
-# 边缘语音实验室：mili-tts × tinyasr 纯浏览器演示
+# Edge Speech Lab
 
-把两个端侧语音模型接进同一个纯前端页面：
+**Chinese speech synthesis and multilingual speech recognition, running entirely in your browser — no backend, no uploads, no API keys.**
 
-- **[mili-tts](https://github.com/kevinzhow/mili-tts)** —— 中文文本 → 24 kHz 语音，一个音色 5.1 MB
-- **[tinyasr](https://github.com/dkaraush/tinyasr)** —— 语音 → 文字，75 种语言，每个模型 30–38 MB
+[简体中文文档 →](README.zh-CN.md)
 
-两者都以 WebAssembly 形式在浏览器里运行：没有后端、没有构建步骤、没有 npm 依赖，文字和音频一个字节都不上传。
+Edge Speech Lab wires two state-of-the-art on-device speech models into a single React application:
 
-## 快速开始
+- **[mili-tts](https://github.com/kevinzhow/mili-tts)** — Chinese text → 24 kHz speech. One voice weighs 5.1 MB. It also exposes per-character pinyin (with tone sandhi applied), per-character durations ("grains"), and an f0 pitch curve, which makes it uniquely suited for karaoke-style visualizations.
+- **[tinyasr](https://github.com/dkaraush/tinyasr)** — speech → text in 75 languages. Each model is 30–38 MB, with Silero VAD for voice activity detection, tinypar for automatic paragraphing, and tinylid for language identification.
 
-**在线版**：<https://liudonghua123.github.io/edge-speech-lab/> —— 无需本地运行。GitHub Pages 不支持自定义响应头，首次打开时页面会通过 Service Worker（`sw.js`）补上跨源隔离并自动刷新一次，之后多线程识别照常可用。
+Both run as WebAssembly inside Web Workers. Text and audio never leave your device.
 
-**本地运行**：
+## Live demo
+
+**[https://liudonghua123.github.io/edge-speech-lab/](https://liudonghua123.github.io/edge-speech-lab/)** — no installation needed.
+
+GitHub Pages cannot set custom response headers, so on first visit a Service Worker (`public/sw.js`) adds cross-origin isolation (COOP/COEP) and reloads once; multi-threaded recognition then works as usual.
+
+## Features
+
+### 🎙 Speech Synthesis (mili-tts)
+
+- Type Chinese text, pick a voice (苏晴 Suqing / 陆川 Luchuan / 林溪 Linxi), tune speed, pitch and seed.
+- Live visualizations: waveform, f0 pitch curve, per-character duration "grains" with pinyin karaoke.
+- A [Remotion](https://www.remotion.dev/) player renders the synthesis as a video-style composition — waveform, pitch track, progress line and karaoke captions.
+- One-click WAV export; synthesis stats (real-time factor, elapsed time).
+
+### 📝 Recognition (tinyasr)
+
+- Stream from your microphone (real-time partials, end-of-turn detection) or transcribe an audio/video file.
+- Automatic language identification via tinylid — it listens for a few seconds, then picks the model's best language (with confidence thresholds).
+- Word-level timestamps: click any word to replay that moment.
+- Context biasing: supply a title/description and names in it get recognized more accurately.
+- Export TXT, SRT or WAV.
+
+### 🔁 Loop Evaluation
+
+- A built-in round-trip benchmark: each test sentence is synthesized by mili-tts, resampled to 16 kHz, recognized by tinyasr, then aligned against the original text to compute Character Error Rate (CER).
+- Three preset sets (everyday sentences / polyphone drills / tongue-twisters) plus custom text.
+- Per-sentence diff view (insertions/deletions highlighted), aggregate bar chart, CSV export.
+- Both engines report their real-time factors side by side.
+
+### 🧭 And everything else
+
+- **i18n** — the whole UI is bilingual (English / 简体中文), switchable at runtime.
+- **Theme** — light / dark / follow-system, powered by [Astryx](https://astryx.design/) design tokens.
+- **Guided tour** — a [driver.js](https://driverjs.com/) walkthrough of every panel, localized in both languages.
+- **Offline** — once models are in Cache Storage, everything runs offline; the Service Worker also caches the app shell.
+- **Privacy** — no analytics, no network calls beyond model downloads, everything computes on-device.
+
+## Architecture
+
+```
+index.html                 Vite entry, mounts React
+public/
+  engine/asr-helper.js     Helper threads for the multi-threaded tinyasr build
+  vendor/                  Engine assets (wasm, glue, models) — served as-is
+  sw.js                    Service Worker: adds COOP/COEP on static hosting
+src/
+  main.jsx                 Entry: syncs lang/theme before first paint
+  views/
+    App.jsx                Shell: TopNav, theme & language switchers, routing
+    LabProvider.jsx        Global context: engine singletons, hash routing
+    OverviewView.jsx       Landing page, engine cards, environment badges
+    TtsView.jsx            Synthesis workbench + Remotion player toggle
+    AsrView.jsx            Recognition workbench (stream / file / LID)
+    LoopView.jsx           Round-trip CER benchmark
+    DocsView.jsx           Bilingual in-app documentation
+    tour.js                driver.js steps (i18n)
+  components/
+    SpeechComposition.jsx  Remotion composition: waveform + f0 + karaoke
+  engine/
+    engines.js             Main-thread facades: workers, downloads, promises
+    tts-worker.js          mili-tts worker (wasm-bindgen module + GGUF voices)
+    asr-engine.js          tinyasr wasm loader (single- / multi-threaded)
+    asr-worker.js          Recognition worker (session / file modes)
+    lid-worker.js          tinylid language-ID worker
+    models.js              Model catalog + mirror fallback chain
+    reading.js             Reading → "character + pinyin + frame range" alignment
+    util.js                Fetch/gzip/WAV/resample/edit-distance helpers
+  i18n/                    ~200-key en/zh dictionary + provider
+  theme/                   Astryx Theme wrapper (light/dark/system)
+```
+
+**Model download strategy**: local `vendor/` first, then automatic fallback through jsDelivr → gh-proxy → hf-mirror (for networks where GitHub/HuggingFace are unreachable). Every download lands in Cache Storage; after the first visit the app is fully offline-capable. `.gz` responses are decompressed manually since static hosts don't set `Content-Encoding`.
+
+**Cross-origin isolation**: multi-threaded WASM needs `SharedArrayBuffer`, which needs COOP/COEP. Vite dev/preview servers send the headers; GitHub Pages can't, so the Service Worker re-serves responses with the headers added and reloads the page once.
+
+## Development
 
 ```bash
-node serve.mjs          # http://localhost:8080 ，自带 COOP/COEP 头（多线程识别需要）
-# 换端口：PORT=8090 node serve.mjs
-# 没有 Node：python -m http.server 8080   （识别退回单线程）
+npm install
+npm run dev        # http://localhost:5173, COOP/COEP headers included
+npm run build      # production build → dist/
+npm run preview    # serve dist/ with correct headers
+npm run assets:verify   # verify vendor/ sizes & hashes
 ```
 
-仓库里的 `vendor/` 已经带好常用模型，打开页面即可使用。第一次加载后模型进 Cache Storage，之后离线可用。
+Requirements: Node ≥ 20. No other native dependencies.
 
-| 页面 | 说明 |
-|---|---|
-| `index.html` | 工作台：概览 / TTS 合成 / ASR 识别 / 闭环评测 |
-| `docs.html` | 完整文档：使用方式、适用场景、优缺点、基准、模型清单、工程要点、许可 |
-| `selftest.html` | 自检：加载两个引擎，合成一句话再识别回来 |
-| `index.html?autotest=1` | 冒烟测试：脚本自动跑三个面板（可加 `&sets=everyday,polyphone,hard`） |
+### Project layout notes
 
-## 功能
+- The engine layer (`src/engine/`) is framework-agnostic plain JS — it has no React dependency and can be reused in any host page.
+- Workers are bundled by Vite via `new Worker(new URL("./x.js", import.meta.url), { type: "module" })` (literal form required for static analysis). `asr-helper.js` is spawned dynamically at runtime via a message-passed URL, so it lives in `public/engine/`.
+- The UI uses [Astryx](https://astryx.design/) (Meta's StyleX-based design system) for components and theming; [Remotion Player](https://www.remotion.dev/docs/player) for the synthesis video; [driver.js](https://driverjs.com/) for the tour.
 
-**TTS 合成台** —— 输入中文，选音色（苏晴 / 陆川 / 林溪）、语速、音高、随机种子；输出逐字拼音（含变调后的声调）、每个字的时长「米粒」、波形与 f0 音高曲线、合成耗时与实时倍数，可保存 WAV。
+## Benchmark
 
-**ASR 识别台** —— 麦克风流式识别（实时出字、句末判定）或拖入音频/视频文件；自动判语种（tinylid）、上下文偏置、逐词时间戳点击回放、导出 TXT / SRT。
+Single run on Windows / Chromium, Intel Xeon Platinum 8558P, relaxed SIMD, cross-origin isolated, 4 threads. Voice: Suqing; recognition: `zh.tzf`, `zh-Hans`, beam 4.
 
-**闭环评测** —— 每一句先用 mili-tts 合成，重采样到 16 kHz 后交给 tinyasr 识别，与原文逐字对齐算字错误率（CER）；汇总两个模型的实时倍数，可导出 CSV。
-
-## 目录
-
-```
-index.html  docs.html  selftest.html     三个页面
-assets/css/app.css                       样式（浅色 / 深色）
-assets/js/
-  main.js            入口：环境探测、标签页路由、面板懒加载
-  engines.js         两个引擎的主线程门面：Worker、模型下载与缓存、Promise 化
-  tts-worker.js      mili-tts 的 Worker（wasm-bindgen 模块 + GGUF）
-  asr-engine.js      tinyasr 的 wasm 装载器（单线程 / 多线程 + 辅助 Worker）
-  asr-helper.js      多线程构建的辅助线程
-  asr-worker.js      识别 Worker（会话 / 文件两种模式）
-  lid-worker.js      tinylid 语种识别 Worker
-  tts-panel.js  asr-panel.js  loop-panel.js   三个面板
-  reading.js         读音 → 「字 + 拼音 + 帧区间」的对齐
-  models.js          模型清单与下载地址（本地优先 + 镜像回退）
-  util.js            下载 / gzip / WAV / 重采样 / 编辑距离
-  selftest.js  autotest.js               自检与冒烟测试
-sw.js                                     给静态托管补 COOP/COEP 头
-serve.mjs                                  零依赖静态服务器
-scripts/fetch-assets.mjs                   下载并校验 vendor/ 资产
-vendor/mili-tts/                           wasm、glue、yomi、三个音色、LICENSE、NOTICE
-vendor/tinyasr/                            四个 wasm、VAD、tinypar、tinylid、zh / en-ru-uk 模型、C API 头文件、LICENSE
-```
-
-## 资产
-
-```bash
-node scripts/fetch-assets.mjs --verify                # 校验大小与哈希
-node scripts/fetch-assets.mjs --model ja.tzf yue.tzf  # 追加识别模型（每个约 37 MB）
-node scripts/fetch-assets.mjs --all                   # 全部模型（约 1.4 GB）
-```
-
-每个文件依次尝试 GitHub Pages、jsDelivr、GitHub 代理、Hugging Face 镜像，第一个成功且大小相符的为准（国内网络下 `raw.githubusercontent.com` 与 `huggingface.co` 常不可达）。mili 的文件名内嵌内容哈希，校验脚本会顺带核对。
-
-## 本机实测（单次运行，仅供横向比较）
-
-环境：Windows、Chromium 内核、Intel Xeon Platinum 8558P、relaxed SIMD、跨源隔离、4 线程；音色苏晴，识别用 `zh.tzf` / `zh-Hans` / 束宽 4。
-
-| 测试集 | 句数 | 字数 | 错字 | CER | 合成 | 识别 |
+| Test set | Sentences | Chars | Errors | CER | TTS RTF↓ | ASR RTF↓ |
 |---|---|---|---|---|---|---|
-| 日常句子 | 8 | 110 | 4 | 3.64% | 26.7× | 10.4× |
-| 多音字 | 8 | 111 | 1 | 0.90% | 26.6× | 10.9× |
-| 重复与绕口令 | 6 | 92 | 20 | 21.74% | 24.2× | 12.1× |
+| Everyday | 8 | 110 | 4 | 3.64% | 26.7× | 10.4× |
+| Polyphone | 8 | 111 | 1 | 0.90% | 26.6× | 10.9× |
+| Tongue-twisters | 6 | 92 | 20 | 21.74% | 24.2× | 12.1× |
 
-日常句子的 4 个错字全部来自数字写法（tinyasr 会把「六点」写成「6点」），不是识别错误；绕口令集的错误才是真实识别错误。每段只有 3 秒左右，固定开销占比高，所以识别倍数远低于官方长音频基准。
+The 4 errors in "everyday" are all digit conventions (tinyasr writes 「六点」 as "6点"), not misrecognitions; the tongue-twister errors are real. Clips are ~3 s each, so fixed startup costs dominate and the real-time factors are far below the official long-form benchmarks.
 
-## 许可
+## Contributing
 
-- mili-tts 与 tinyasr 的代码、模型均为 Apache-2.0；Silero VAD 为 MIT；tinyasr 训练数据 YODAS v3 为 CC BY 3.0。
-- 本项目自己的页面代码为 Apache-2.0；Worker 与装载逻辑参考了两个项目官方 demo 的实现，已在文件头注明出处。
-- 商用前请以各自仓库的 LICENSE / NOTICE 为准；声音克隆请遵守 `add-voice` 的许可白名单并取得本人授权。
+Issues and PRs are welcome.
+
+- Keep the engine layer framework-agnostic; UI changes should stay within `src/views/`, `src/components/` and `src/i18n/`.
+- New i18n keys go in `src/i18n/dict.js` (English is the fallback base; every key should have both languages).
+- Model catalog changes belong in `src/engine/models.js` and should be verified with `npm run assets:verify`.
+- Please run `npm run build` before submitting to ensure the production bundle compiles.
+
+## License
+
+- mili-tts and tinyasr code and models: Apache-2.0. Silero VAD: MIT. tinyasr's training data (YODAS v3): CC BY 3.0.
+- This project's own code: Apache-2.0. The worker/loader logic references the two projects' official demos; attribution is noted in file headers.
+- For commercial use, check each repository's LICENSE/NOTICE. Voice cloning must follow mili-tts's `add-voice` license whitelist and obtain consent from the person whose voice is cloned.

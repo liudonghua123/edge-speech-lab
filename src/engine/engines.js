@@ -27,7 +27,10 @@ export const env = {
   },
 };
 
-const moduleUrl = (name) => new URL(name, import.meta.url).href;
+// Vite 只对「字面量 URL」的 new Worker / new URL 做静态打包，所以这里必须写死。
+// asr-helper.js 特殊：它是运行时经消息传 URL 再 new Worker 的辅助线程，Vite 无法分析，
+// 因此放在 public/engine/ 下，用 baseURI 解析（兼容 GitHub Pages 子路径与本地 dev）。
+const helperUrl = new URL("/engine/asr-helper.js", document.baseURI).href;
 
 /**
  * 取一个模型文件：优先 gzip 版（页面里解包），没有就取明文。bases 必须是绝对地址。
@@ -43,7 +46,7 @@ async function fetchModelFile(bases, name, onProgress) {
 
 export class TtsEngine {
   constructor() {
-    this.worker = new Worker(moduleUrl("./tts-worker.js"), { type: "module" });
+    this.worker = new Worker(new URL("./tts-worker.js", import.meta.url), { type: "module" });
     this.seq = 0;
     this.runs = new Map();
     this.ready = null;
@@ -164,7 +167,7 @@ function concat(parts) {
 
 export class AsrEngine {
   constructor() {
-    this.worker = new Worker(moduleUrl("./asr-worker.js"), { type: "module" });
+    this.worker = new Worker(new URL("./asr-worker.js", import.meta.url), { type: "module" });
     this.seq = 0;
     this.pending = new Map(); // id → {resolve, reject, onEvents, onProgress}
     this.loaded = new Map(); // file → Promise<langs>
@@ -217,7 +220,7 @@ export class AsrEngine {
       if (para) transfer.push(para);
       if (mt) transfer.push(mt);
       this.worker.postMessage(
-        { type: "init", wasm, mt, threads: env.threads, helperUrl: moduleUrl("./asr-helper.js"), vad, para },
+        { type: "init", wasm, mt, threads: env.threads, helperUrl, vad, para },
         transfer,
       );
     });
@@ -320,7 +323,7 @@ export class AsrEngine {
 
 export class LidEngine {
   constructor() {
-    this.worker = new Worker(moduleUrl("./lid-worker.js"), { type: "module" });
+    this.worker = new Worker(new URL("./lid-worker.js", import.meta.url), { type: "module" });
     this.seq = 0;
     this.waiting = new Map();
     this.langs = null;
@@ -380,7 +383,7 @@ export class LidEngine {
       const transfer = [wasm, model];
       if (mt) transfer.push(mt);
       this.worker.postMessage(
-        { type: "init", wasm, mt, threads: env.threads, helperUrl: moduleUrl("./asr-helper.js"), model },
+        { type: "init", wasm, mt, threads: env.threads, helperUrl, model },
         transfer,
       );
     });
