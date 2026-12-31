@@ -8,7 +8,6 @@ import { Button } from "@astryxdesign/core/Button";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { Slider } from "@astryxdesign/core/Slider";
 import { Switch } from "@astryxdesign/core/Switch";
-import { Badge } from "@astryxdesign/core/Badge";
 import { TINYASR_MODELS, langLabel } from "../engine/models.js";
 import { decodeFile, fmtMs, fmtTimes, wavBlob } from "../engine/util.js";
 import { useI18n } from "../i18n/I18nProvider.jsx";

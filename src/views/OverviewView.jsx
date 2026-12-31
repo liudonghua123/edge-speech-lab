@@ -18,9 +18,7 @@ function ModelCard({ title, badge, points, demo, cta, showVideo }) {
       <VStack gap={10}>
         <HStack gap={8} alignItems="center">
           <Heading level={3}>{title}</Heading>
-          <Badge color="blue" shape="circle">
-            {badge}
-          </Badge>
+          <Badge variant="blue" label={badge} />
         </HStack>
         <VStack gap={4}>
           {points.map((p) => (
@@ -110,15 +108,9 @@ export function OverviewView() {
         <VStack gap={8}>
           <Heading level={3}>{t("env.isolated")}</Heading>
           <HStack gap={8} wrap="wrap">
-            <Badge color={env.threads > 1 ? "green" : "gray"} shape="circle">
-              {env.threads > 1 ? t("env.threads", { n: env.threads }) : t("env.notIsolated")}
-            </Badge>
-            <Badge color={env.relaxedSimd ? "blue" : "gray"} shape="circle">
-              {env.relaxedSimd ? t("env.simd") : t("env.simdBasic")}
-            </Badge>
-            <Badge color="gray" shape="circle">
-              {t("env.cores", { n: env.cores })}
-            </Badge>
+            <Badge variant={env.threads > 1 ? "green" : "neutral"} label={env.threads > 1 ? t("env.threads", { n: env.threads }) : t("env.notIsolated")} />
+            <Badge variant={env.relaxedSimd ? "blue" : "neutral"} label={env.relaxedSimd ? t("env.simd") : t("env.simdBasic")} />
+            <Badge variant="neutral" label={t("env.cores", { n: env.cores })} />
           </HStack>
           <Divider />
           <HStack gap={8}>

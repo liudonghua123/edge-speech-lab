@@ -249,10 +249,10 @@ export function LoopView() {
                 {t("loop.set")}
               </Text>
               <SegmentedControl value={setKey} onChange={setSetKey} size="sm">
-                <SegmentedControlItem value="everyday">{t("loop.set.everyday")}</SegmentedControlItem>
-                <SegmentedControlItem value="polyphone">{t("loop.set.polyphone")}</SegmentedControlItem>
-                <SegmentedControlItem value="hard">{t("loop.set.hard")}</SegmentedControlItem>
-                <SegmentedControlItem value="custom">{t("loop.set.custom")}</SegmentedControlItem>
+                <SegmentedControlItem value="everyday" label={t("loop.set.everyday")} />
+                <SegmentedControlItem value="polyphone" label={t("loop.set.polyphone")} />
+                <SegmentedControlItem value="hard" label={t("loop.set.hard")} />
+                <SegmentedControlItem value="custom" label={t("loop.set.custom")} />
               </SegmentedControl>
             </VStack>
             <VStack gap={4}>
@@ -306,9 +306,9 @@ export function LoopView() {
                 {t("loop.voice")}
               </Text>
               <SegmentedControl value={voice} onChange={setVoice} size="sm">
-                <SegmentedControlItem value="0">苏晴</SegmentedControlItem>
-                <SegmentedControlItem value="1">陆川</SegmentedControlItem>
-                <SegmentedControlItem value="2">林溪</SegmentedControlItem>
+                <SegmentedControlItem value="0" label="苏晴" />
+                <SegmentedControlItem value="1" label="陆川" />
+                <SegmentedControlItem value="2" label="林溪" />
               </SegmentedControl>
             </VStack>
             <div style={{ minWidth: 150 }}>
@@ -433,9 +433,7 @@ export function LoopView() {
                           <>
                             <DiffText ops={row.ops} />
                             {row.numberMismatch && (
-                              <Badge color="gray" shape="circle" style={{ marginInlineStart: 6 }}>
-                                {t("loop.numbersNote")}
-                              </Badge>
+                              <Badge variant="neutral" label={t("loop.numbersNote")} style={{ marginInlineStart: 6 }} />
                             )}
                           </>
                         ) : (

@@ -23,15 +23,9 @@ function EnvBadges() {
   const threads = env.threads;
   return (
     <HStack gap={6} alignItems="center">
-      <Badge color={threads > 1 ? "green" : "gray"} shape="circle">
-        {threads > 1 ? t("env.threads", { n: threads }) : t("env.notIsolated")}
-      </Badge>
-      <Badge color={env.relaxedSimd ? "blue" : "gray"} shape="circle">
-        {env.relaxedSimd ? t("env.simd") : t("env.simdBasic")}
-      </Badge>
-      <Badge color="gray" shape="circle">
-        {t("env.cores", { n: env.cores })}
-      </Badge>
+      <Badge variant={threads > 1 ? "green" : "neutral"} label={threads > 1 ? t("env.threads", { n: threads }) : t("env.notIsolated")} />
+      <Badge variant={env.relaxedSimd ? "blue" : "neutral"} label={env.relaxedSimd ? t("env.simd") : t("env.simdBasic")} />
+      <Badge variant="neutral" label={t("env.cores", { n: env.cores })} />
     </HStack>
   );
 }
@@ -86,13 +80,9 @@ export function App() {
                 size="sm"
                 aria-label={t("theme.light")}
               >
-                <SegmentedControlItem value="light">
-                  {t("theme.light")}
-                </SegmentedControlItem>
-                <SegmentedControlItem value="system">
-                  {t("theme.system")}
-                </SegmentedControlItem>
-                <SegmentedControlItem value="dark">{t("theme.dark")}</SegmentedControlItem>
+                <SegmentedControlItem value="light" label={t("theme.light")} />
+                <SegmentedControlItem value="system" label={t("theme.system")} />
+                <SegmentedControlItem value="dark" label={t("theme.dark")} />
               </SegmentedControl>
               <Button
                 variant="ghost"

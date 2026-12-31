@@ -274,8 +274,8 @@ export function DocsView() {
       <HStack gap={12} alignItems="center" wrap="wrap">
         <Heading level={2}>{t("docs.title")}</Heading>
         <SegmentedControl value={lang} onChange={change} size="sm">
-          <SegmentedControlItem value="zh">中文</SegmentedControlItem>
-          <SegmentedControlItem value="en">English</SegmentedControlItem>
+          <SegmentedControlItem value="zh" label="中文" />
+          <SegmentedControlItem value="en" label="English" />
         </SegmentedControl>
         <Link href="https://github.com/liudonghua123/edge-speech-lab#readme" target="_blank">
           README →

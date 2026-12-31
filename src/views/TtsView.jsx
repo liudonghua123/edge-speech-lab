@@ -372,9 +372,9 @@ export function TtsView() {
                 {t("tts.voice")}
               </Text>
               <SegmentedControl value={voice} onChange={setVoice} size="sm">
-                <SegmentedControlItem value="0">苏晴</SegmentedControlItem>
-                <SegmentedControlItem value="1">陆川</SegmentedControlItem>
-                <SegmentedControlItem value="2">林溪</SegmentedControlItem>
+                <SegmentedControlItem value="0" label="苏晴" />
+                <SegmentedControlItem value="1" label="陆川" />
+                <SegmentedControlItem value="2" label="林溪" />
               </SegmentedControl>
             </VStack>
             <div style={{ minWidth: 180 }}>
