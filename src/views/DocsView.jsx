@@ -16,14 +16,14 @@ const CONTENT = [
     zh: {
       title: "这是什么",
       body: [
-        "边缘语音实验室把两个端侧语音模型接进同一个纯前端页面：mili-tts（中文合成，24 kHz）与 tinyasr（75+ 种语言识别）。两者都以 WebAssembly 形式在浏览器里运行——没有后端、没有构建步骤、没有 npm 依赖的服务端，文字与音频一个字节都不上传。",
+        "边缘语音实验室把两个端侧语音模型接进同一个纯前端页面：mili-tts（中文合成，24 kHz）与 tinyasr（75 种语言识别）。两者都以 WebAssembly 形式在浏览器里运行——没有后端、没有构建步骤、没有 npm 依赖的服务端，文字与音频一个字节都不上传。",
         "所有推理都在你自己的设备上完成：合成在 Worker 里跑 relaxed SIMD WASM；识别支持多线程（SharedArrayBuffer）与自动分段（Silero VAD）。",
       ],
     },
     en: {
       title: "What is this",
       body: [
-        "Edge Speech Lab wires two on-device speech models into one pure-frontend page: mili-tts (Mandarin TTS, 24 kHz) and tinyasr (75+ language ASR). Both run as WebAssembly in the browser — no backend, no server-side npm packages, and not a single byte of your text or audio leaves the machine.",
+        "Edge Speech Lab wires two on-device speech models into one pure-frontend page: mili-tts (Mandarin TTS, 24 kHz) and tinyasr (75-language ASR). Both run as WebAssembly in the browser — no backend, no server-side npm packages, and not a single byte of your text or audio leaves the machine.",
         "All inference happens locally: synthesis runs relaxed-SIMD WASM inside a worker; recognition supports multi-threading (SharedArrayBuffer) and automatic segmentation via Silero VAD.",
       ],
     },
@@ -52,7 +52,7 @@ const CONTENT = [
     zh: {
       title: "浏览器里用 mili-tts",
       body: [
-        "引擎对象 TtsEngine 封装在 src/engine/engines.js：new TtsEngine() 会启动一个 module worker，下载 wasm（约 3.7 MB）+ yomi 前端（约 2 MB）+ 所选音色（约 5.1 MB）。",
+        "引擎对象 TtsEngine 封装在 src/engine/engines.js：new TtsEngine() 会启动一个 module worker，下载 wasm（约 3.7 MB）+ yomi 前端（约 1.9 MB）+ 所选音色（约 5.1 MB）。",
         "await tts.init() 就绪后，调用 tts.speak({ text, voice, speed, pitch, seed, wantF0, onRead, onSentence })：onRead 拿到逐句读音（symbols/tones/pinyin），onSentence 拿到每句的 Float32Array 音频、逐字时长 durations 与音高 f0。",
         "只看不读用 tts.read(text)，返回句子结构。合成结果可用 util.js 的 wavBlob() 编码为 WAV 保存。",
       ],
@@ -60,7 +60,7 @@ const CONTENT = [
     en: {
       title: "Using mili-tts in the browser",
       body: [
-        "The TtsEngine facade lives in src/engine/engines.js: new TtsEngine() spawns a module worker that downloads the wasm (~3.7 MB), the yomi G2P frontend (~2 MB) and the chosen voice (~5.1 MB).",
+        "The TtsEngine facade lives in src/engine/engines.js: new TtsEngine() spawns a module worker that downloads the wasm (~3.7 MB), the yomi G2P frontend (~1.9 MB) and the chosen voice (~5.1 MB).",
         "After await tts.init(), call tts.speak({ text, voice, speed, pitch, seed, wantF0, onRead, onSentence }): onRead receives per-sentence readings (symbols/tones/pinyin) and onSentence receives Float32Array audio, per-character durations, and f0.",
         "Use tts.read(text) to get sentence structure without audio; util.js wavBlob() encodes results to WAV.",
       ],
@@ -90,14 +90,16 @@ const CONTENT = [
     zh: {
       title: "原生（非浏览器）用法",
       body: [
-        "两个项目都有命令行与原生库形态：mili-tts 是 Python 包（pip install mili-tts），支持 CLI 与 Rust 核心；tinyasr 提供 C API（vendor/tinyasr/include/tinyasr.h）与预编译 CLI，涵盖流式识别、VAD、语种识别与上下文偏置。",
+        "mili-tts：Rust 前端 zh_frontend（cargo build --release）+ Python 包（克隆仓库后 pip install -e .）。CLI 是 mili-tts-zh，提供 speak / train / export-gguf / add-voice 等子命令，可直接从 checkpoint 合成 WAV。",
+        "tinyasr：Rust 库，cargo build --release --features c-api 编译出 libtinyasr.a，C API 见 vendor/tinyasr/include/tinyasr.h 与 tinylid.h；也有官方 Web Demo。功能涵盖流式识别、Silero VAD、tinylid 语种识别、tinypar 自动分段与上下文偏置。",
         "浏览器版本是官方 Web 演示的等价封装；需要更低的延迟或批处理管线时，用原生形态。",
       ],
     },
     en: {
       title: "Native (non-browser) usage",
       body: [
-        "Both projects ship CLI and native-library forms: mili-tts is a Python package (pip install mili-tts) with a CLI and a Rust core; tinyasr exposes a C API (vendor/tinyasr/include/tinyasr.h) plus prebuilt CLIs covering streaming, VAD, language ID and context biasing.",
+        "mili-tts: a Rust frontend (cargo build --release in zh_frontend) plus a Python package (pip install -e . after cloning). The mili-tts-zh CLI offers speak / train / export-gguf / add-voice subcommands and synthesizes WAV directly from checkpoints.",
+        "tinyasr: a Rust library — cargo build --release --features c-api produces libtinyasr.a; C API in vendor/tinyasr/include/tinyasr.h and tinylid.h; there is also an official web demo. Features: streaming, Silero VAD, tinylid language ID, tinypar paragraphing, and context biasing.",
         "The web version wraps the official demos; reach for the native forms when you need lower latency or batch pipelines.",
       ],
     },
@@ -107,17 +109,19 @@ const CONTENT = [
     zh: {
       title: "适用场景",
       body: [
-        "mili-tts：中文配音、通知播报、有声内容生成；需要逐字发音细节（拼音/时长/音高）的教学或可视化场景；对隐私敏感、不能上云的语音提示。",
-        "tinyasr：会议/访谈转写、语音输入、字幕草稿；多语种输入不确定时配合 tinylid 自动判语种；术语偏置（人名、产品名）用上下文偏置提高准确率。",
+        "mili-tts：中文配音、通知播报、有声内容生成；需要逐字发音细节（拼音/时长/音高）的教学或可视化场景；对隐私敏感、不能上云的语音提示；基于 AISHELL-3 base 训练自己的音色（add-voice）。",
+        "tinyasr：会议/访谈转写、语音输入、字幕草稿（自动标点 + 词级时间戳 + tinypar 段落切分）；75 种语言与书写变体，多语种输入不确定时配合 tinylid 自动判语种；术语偏置（人名、产品名）用上下文偏置提高准确率。",
         "闭环评测：把两个模型接起来量化整条链路的字错误率（CER），适合回归测试与参数（语速/音高/beam）扫描。",
+        "不适合：云端大模型的超强韵律与情感控制、方言与中英混说、说话人分离；浏览器版本不适合超长音频批处理（内存与首包延迟）。",
       ],
     },
     en: {
       title: "When to use it",
       body: [
-        "mili-tts: Mandarin voice-over, notifications, audio articles; teaching or visualization that needs per-character phonetics (pinyin/duration/pitch); privacy-sensitive prompts that cannot go to the cloud.",
-        "tinyasr: meeting/interview transcription, voice input, subtitle drafts; automatic language detection via tinylid when the input language is unknown; context biasing for names and jargon.",
+        "mili-tts: Mandarin voice-over, notifications, audio articles; teaching or visualization that needs per-character phonetics (pinyin/duration/pitch); privacy-sensitive prompts that cannot go to the cloud; training your own voice from the AISHELL-3 base (add-voice).",
+        "tinyasr: meeting/interview transcription, voice input, subtitle drafts (auto punctuation + word timestamps + tinypar paragraphs); 75 languages and script variants with tinylid auto detection; context biasing for names and jargon.",
         "Loop evaluation: connects both models and quantifies the end-to-end character error rate (CER) — handy for regression tests and sweeping parameters (speed/pitch/beam).",
+        "Not a fit for: cloud-model prosody and emotion control, mixed Mandarin-English or dialect speech, speaker diarization; the browser build is not for very long batch jobs (memory and first-audio latency).",
       ],
     },
   },
@@ -126,15 +130,15 @@ const CONTENT = [
     zh: {
       title: "优缺点",
       body: [
-        "优点：全本地、零上传、可离线；模型小（TTS 音色 5.1 MB，ASR 30–38 MB）且下载后进缓存；mili-tts 暴露拼音/时长/音高等中间量，可视化友好；tinyasr 支持 75+ 语种、流式、VAD 与词级时间戳；两者许可都是 Apache-2.0。",
-        "局限：mili-tts 只支持中文，韵律自然度不及云端大模型；tinyasr 对绕口令/高度重复文本错误率高（实测 CER 约 21.7%），会把数字写成阿拉伯数字（页面提供忽略开关）；识别准确率依赖 16 kHz 采样与近讲音频；首次模型下载是最大延迟来源。",
+        "优点：全本地、零上传、可离线；模型小（TTS 音色 5.1 MB + yomi 1.9 MB，ASR 每模型 30–38 MB）且下载后进缓存；mili-tts 暴露拼音/时长/音高等中间量，可视化友好，单核即可约 30× 实时合成；tinyasr 覆盖 75 种语言、带流式、VAD、词级时间戳与自动标点，WASM 4 线程约 90× 实时（上游 M5 Pro 实测）；两者许可都是 Apache-2.0，可商用。",
+        "局限：mili-tts 只支持中文普通话，韵律自然度不及云端大模型，r2 前音色偶有低频蜂音（上游已知问题）；tinyasr 对绕口令/高度重复文本错误率高（本机实测 CER 约 21.7%），会把数字写成阿拉伯数字（页面提供忽略开关）；识别依赖 16 kHz 近讲音频；首次模型下载是最大延迟来源；英文模型 FLEURS WER 7.8、中文 CER 约 9.2，与云端大模型仍有差距。",
       ],
     },
     en: {
       title: "Pros and cons",
       body: [
-        "Pros: fully local, zero upload, works offline; small models (TTS voices 5.1 MB, ASR 30–38 MB) cached after first load; mili-tts exposes pinyin/duration/f0 for rich visualization; tinyasr covers 75+ languages with streaming, VAD and word timestamps; both are Apache-2.0.",
-        "Limits: mili-tts is Mandarin-only and less natural than cloud TTS; tinyasr struggles with tongue twisters / heavy repetition (measured CER ≈ 21.7%) and writes numbers as digits (the UI has an ignore toggle); accuracy depends on 16 kHz near-field audio; the first model download dominates latency.",
+        "Pros: fully local, zero upload, works offline; small models (TTS voice 5.1 MB + yomi 1.9 MB, ASR 30–38 MB per model) cached after first load; mili-tts exposes pinyin/duration/f0 for rich visualization and synthesizes ~30× real-time on one core; tinyasr covers 75 languages with streaming, VAD, word timestamps and auto punctuation, ~90× real-time in WASM with 4 threads (upstream, M5 Pro); both are Apache-2.0, commercial use allowed.",
+        "Limits: mili-tts is Mandarin-only and less natural than cloud TTS; a residual low-frequency buzz on some utterances is a known upstream issue (pre-r2). tinyasr struggles with tongue twisters / heavy repetition (measured CER ≈ 21.7% here) and writes numbers as digits (the UI has an ignore toggle); accuracy depends on 16 kHz near-field audio; the first model download dominates latency; English FLEURS WER 7.8 / Chinese CER ~9.2 still trails cloud models.",
       ],
     },
   },
@@ -179,13 +183,13 @@ const CONTENT = [
     zh: {
       title: "许可与合规",
       body: [
-        "本项目代码 MIT。mili-tts 与 tinyasr 均为 Apache-2.0（vendor/ 内附 LICENSE 与 NOTICE；mili-tts 的 NOTICE 还列出了 chibi-tts 等上游）。模型权重随上游分发条款一起提供，商用前请核对各自仓库的许可说明。",
+        "本项目代码 Apache-2.0。mili-tts 与 tinyasr 均为 Apache-2.0（vendor/ 内附 LICENSE 与 NOTICE；mili-tts 的 NOTICE 还列出了 chibi-tts 等上游）。模型权重随上游分发条款一起提供，商用前请核对各自仓库的许可说明。",
       ],
     },
     en: {
       title: "License & compliance",
       body: [
-        "This project's code is MIT. mili-tts and tinyasr are both Apache-2.0 (LICENSE and NOTICE included under vendor/; mili-tts's NOTICE also credits upstreams such as chibi-tts). Model weights follow their upstream terms — check the respective repositories before commercial use.",
+        "This project's code is Apache-2.0. mili-tts and tinyasr are both Apache-2.0 (LICENSE and NOTICE included under vendor/; mili-tts's NOTICE also credits upstreams such as chibi-tts). Model weights follow their upstream terms — check the respective repositories before commercial use.",
       ],
     },
   },

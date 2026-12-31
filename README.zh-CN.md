@@ -7,7 +7,7 @@
 边缘语音实验室把两个端侧语音模型接进同一个 React 应用：
 
 - **[mili-tts](https://github.com/kevinzhow/mili-tts)** —— 中文文本 → 24 kHz 语音，一个音色仅 5.1 MB。它还输出逐字拼音（含变调后的声调）、每个字的时长「米粒」和 f0 音高曲线，天然适合卡拉 OK 式可视化。
-- **[tinyasr](https://github.com/dkaraush/tinyasr)** —— 语音 → 文字，支持 75 种语言，每个模型 30–38 MB，内置 Silero VAD（语音活动检测）、tinypar（自动分段）与 tinylid（语种识别）。
+- **[tinyasr](https://github.com/dkaraush/tinyasr)** —— 语音 → 文字，支持 75 种语言（37 个可下载模型，94 种语言与书写变体），每个模型 30–38 MB，内置 Silero VAD（语音活动检测）、tinypar（自动分段）与 tinylid（语种识别）。
 
 两者都以 WebAssembly 形式跑在 Web Worker 里。文字和音频一个字节都不离开你的设备。
 
@@ -128,6 +128,6 @@ npm run assets:verify   # 校验 vendor/ 大小与哈希
 
 ## 许可
 
-- mili-tts 与 tinyasr 的代码、模型均为 Apache-2.0；Silero VAD 为 MIT；tinyasr 训练数据 YODAS v3 为 CC BY 3.0。
-- 本项目自己的代码为 Apache-2.0；Worker 与装载逻辑参考了两个项目官方 demo 的实现，已在文件头注明出处。
+- 本项目代码为 Apache-2.0（见 [LICENSE](LICENSE)）；Worker 与装载逻辑参考了两个项目官方 demo 的实现，已在文件头注明出处。
+- mili-tts 与 tinyasr 的代码、模型均为 Apache-2.0（`vendor/` 内附 LICENSE 与 NOTICE；mili-tts 的 NOTICE 还列出了 chibi-tts、jieba-rs、pinyin-data、OpenCC 等上游）。Silero VAD 为 MIT；tinyasr 训练数据 YODAS v3 为 CC BY 3.0。
 - 商用前请以各自仓库的 LICENSE / NOTICE 为准；声音克隆请遵守 mili-tts 的 `add-voice` 许可白名单并取得本人授权。

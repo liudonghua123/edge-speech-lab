@@ -77,7 +77,7 @@ export function OverviewView() {
         />
         <ModelCard
           title="tinyasr"
-          badge="ASR · 75+ langs"
+          badge="ASR · 75 langs"
           points={[t("overview.asr1"), t("overview.asr2"), t("overview.asr3")]}
           demo="asr"
           cta={t("nav.asr")}

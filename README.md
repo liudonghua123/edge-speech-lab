@@ -7,7 +7,7 @@
 Edge Speech Lab wires two state-of-the-art on-device speech models into a single React application:
 
 - **[mili-tts](https://github.com/kevinzhow/mili-tts)** — Chinese text → 24 kHz speech. One voice weighs 5.1 MB. It also exposes per-character pinyin (with tone sandhi applied), per-character durations ("grains"), and an f0 pitch curve, which makes it uniquely suited for karaoke-style visualizations.
-- **[tinyasr](https://github.com/dkaraush/tinyasr)** — speech → text in 75 languages. Each model is 30–38 MB, with Silero VAD for voice activity detection, tinypar for automatic paragraphing, and tinylid for language identification.
+- **[tinyasr](https://github.com/dkaraush/tinyasr)** — speech → text in 75 languages (94 language/script variants across 37 downloadable models). Each model is 30–38 MB, with Silero VAD for voice activity detection, tinypar for automatic paragraphing, and tinylid for language identification.
 
 Both run as WebAssembly inside Web Workers. Text and audio never leave your device.
 
@@ -128,6 +128,6 @@ Issues and PRs are welcome.
 
 ## License
 
-- mili-tts and tinyasr code and models: Apache-2.0. Silero VAD: MIT. tinyasr's training data (YODAS v3): CC BY 3.0.
-- This project's own code: Apache-2.0. The worker/loader logic references the two projects' official demos; attribution is noted in file headers.
+- This project's code: Apache-2.0 (see [LICENSE](LICENSE)). The worker/loader logic references the two projects' official demos; attribution is noted in file headers.
+- mili-tts and tinyasr code and models: Apache-2.0 (LICENSE and NOTICE included under `vendor/`; mili-tts's NOTICE also credits upstreams such as chibi-tts, jieba-rs, pinyin-data and OpenCC). Silero VAD: MIT. tinyasr's training data (YODAS v3): CC BY 3.0.
 - For commercial use, check each repository's LICENSE/NOTICE. Voice cloning must follow mili-tts's `add-voice` license whitelist and obtain consent from the person whose voice is cloned.
