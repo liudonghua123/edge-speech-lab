@@ -29,6 +29,23 @@ if (savedTheme === "dark" || (savedTheme !== "light" && matchMedia("(prefers-col
   document.documentElement.setAttribute("data-theme", "dark");
 }
 
+// 静态托管（GitHub Pages 等）没有 COOP/COEP 头时，用 Service Worker 补齐再刷新一次。
+// 没有跨源隔离就没有 SharedArrayBuffer，多线程识别会退回单线程。
+if (!self.crossOriginIsolated && self.isSecureContext && "serviceWorker" in navigator) {
+  navigator.serviceWorker
+    .register(new URL("sw.js", document.baseURI).href)
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => {
+      let tried = false;
+      try {
+        tried = sessionStorage.getItem("lab.coi") === "1";
+        sessionStorage.setItem("lab.coi", "1");
+      } catch { /* 无痕模式 */ }
+      if (!tried) location.reload();
+    })
+    .catch(() => { /* 没有 Service Worker 就单线程跑 */ });
+}
+
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <I18nProvider>
