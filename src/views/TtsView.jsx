@@ -366,8 +366,8 @@ export function TtsView() {
               </Button>
             ))}
           </HStack>
-          <HStack gap={16} wrap="wrap" alignItems="center">
-            <VStack gap={4} style={{ minWidth: 200 }}>
+          <div className="evl-param-row">
+            <VStack gap={4} className="evl-param">
               <Text size={12} color="secondary">
                 {t("tts.voice")}
               </Text>
@@ -377,22 +377,22 @@ export function TtsView() {
                 <SegmentedControlItem value="2" label="林溪" />
               </SegmentedControl>
             </VStack>
-            <div style={{ minWidth: 180 }}>
+            <div className="evl-param">
               <Slider label={t("tts.speed")} min={0.6} max={1.6} step={0.1} value={speed} onChange={setSpeed} />
               <Text size={11} color="secondary">
                 {speed.toFixed(1)}×
               </Text>
             </div>
-            <div style={{ minWidth: 180 }}>
+            <div className="evl-param">
               <Slider label={t("tts.pitch")} min={-6} max={6} step={1} value={pitch} onChange={setPitch} />
               <Text size={11} color="secondary">
                 {pitch ? (pitch > 0 ? `+${pitch}` : `${pitch}`) : t("tts.pitchOriginal")}
               </Text>
             </div>
-            <div style={{ minWidth: 120 }}>
+            <div className="evl-param">
               <TextInput label={t("tts.seed")} value={seed} onChange={setSeed} type="number" />
             </div>
-          </HStack>
+          </div>
           <HStack gap={8} wrap="wrap">
             <Button variant="primary" label={t("tts.speak")} disabled={!ready || running} onClick={speak}>
               {t("tts.speak")}

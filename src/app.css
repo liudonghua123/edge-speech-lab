@@ -18,6 +18,19 @@
   display: block;
 }
 
+@media (max-width: 639.98px) {
+  .evl-wave {
+    height: 72px;
+  }
+  .evl-f0 {
+    height: 84px;
+  }
+  .evl-transcript {
+    min-height: 140px;
+    max-height: 40vh;
+  }
+}
+
 /* 读音格子（保留原版「米粒」交互） */
 .evl-reading p {
   margin: 4px 0;
@@ -146,4 +159,82 @@
 }
 .evl-status[data-level="busy"] {
   opacity: 0.85;
+}
+
+/* ============ 移动端优先响应式 ============ */
+
+/* 参数控制行：桌面 flex 换行，移动端 2 列 grid */
+.evl-param-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.evl-param {
+  min-width: 180px;
+  flex: 1 1 180px;
+}
+@media (max-width: 639.98px) {
+  .evl-param-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .evl-param {
+    min-width: 0;
+    flex: none;
+  }
+  .evl-param-row > .evl-param:first-child,
+  .evl-param-row > .evl-param:only-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 文档 TOC：桌面侧栏，移动端横向胶囊条 */
+.evl-toc-mobile {
+  display: none;
+}
+@media (max-width: 767.98px) {
+  .evl-toc-mobile {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 8px;
+    scrollbar-width: none;
+  }
+  .evl-toc-mobile::-webkit-scrollbar {
+    display: none;
+  }
+  .evl-toc-mobile a {
+    flex: none;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, currentColor 7%, transparent);
+    color: var(--color-text-secondary, #777);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .evl-toc-desktop {
+    display: none;
+  }
+}
+
+/* 结果表：窄屏可横向滚动而不挤压 */
+.evl-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.evl-table-wrap table {
+  min-width: 720px;
+}
+
+/* 触摸目标：小按钮在移动端加大点击区 */
+@media (pointer: coarse) {
+  .evl-w {
+    padding: 2px 3px;
+  }
+  .evl-cell {
+    padding: 4px 7px 6px;
+  }
 }

@@ -239,7 +239,7 @@ function ModelTable() {
     <Card>
       <VStack gap={8}>
         <Heading level={3}>tinyasr models · {TINYASR_MODELS.length}</Heading>
-        <div style={{ overflowX: "auto", maxHeight: 420, overflowY: "auto" }}>
+        <div className="evl-table-wrap" style={{ maxHeight: 420, overflowY: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12.5 }}>
             <thead>
               <tr>
@@ -286,8 +286,24 @@ export function DocsView() {
         </Link>
       </HStack>
 
+      {/* 移动端：横向滚动的章节胶囊条 */}
+      <nav className="evl-toc-mobile" aria-label={t("docs.title")}>
+        {toc.map((s) => (
+          <a
+            key={s.id}
+            href={`#${s.id}`}
+            onClick={(e) => {
+              e.preventDefault();
+              document.getElementById(`doc-${s.id}`)?.scrollIntoView({ behavior: "smooth" });
+            }}
+          >
+            {s.title}
+          </a>
+        ))}
+      </nav>
+
       <HStack gap={16} alignItems="flex-start">
-        <Card style={{ width: 200, position: "sticky", top: 70 }}>
+        <Card className="evl-toc-desktop" style={{ width: 200, position: "sticky", top: 70 }}>
           <VStack gap={4}>
             {toc.map((s) => (
               <a

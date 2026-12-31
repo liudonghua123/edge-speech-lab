@@ -243,8 +243,8 @@ export function LoopView() {
 
       <Card>
         <VStack gap={12}>
-          <HStack gap={12} wrap="wrap" alignItems="center">
-            <VStack gap={4}>
+          <div className="evl-param-row">
+            <VStack gap={4} className="evl-param">
               <Text size={12} color="secondary">
                 {t("loop.set")}
               </Text>
@@ -255,7 +255,7 @@ export function LoopView() {
                 <SegmentedControlItem value="custom" label={t("loop.set.custom")} />
               </SegmentedControl>
             </VStack>
-            <VStack gap={4}>
+            <VStack gap={4} className="evl-param">
               <Text size={12} color="secondary">
                 {t("loop.model")}
               </Text>
@@ -278,7 +278,7 @@ export function LoopView() {
                 ))}
               </select>
             </VStack>
-            <VStack gap={4}>
+            <VStack gap={4} className="evl-param">
               <Text size={12} color="secondary">
                 {t("loop.lang")}
               </Text>
@@ -301,7 +301,7 @@ export function LoopView() {
                 ))}
               </select>
             </VStack>
-            <VStack gap={4}>
+            <VStack gap={4} className="evl-param">
               <Text size={12} color="secondary">
                 {t("loop.voice")}
               </Text>
@@ -311,19 +311,19 @@ export function LoopView() {
                 <SegmentedControlItem value="2" label="林溪" />
               </SegmentedControl>
             </VStack>
-            <div style={{ minWidth: 150 }}>
+            <div className="evl-param">
               <Slider label={t("loop.speed")} min={0.6} max={1.6} step={0.1} value={speed} onChange={setSpeed} />
               <Text size={11} color="secondary">
                 {speed.toFixed(1)}×
               </Text>
             </div>
-            <div style={{ minWidth: 150 }}>
+            <div className="evl-param">
               <Slider label={t("loop.pitch")} min={-6} max={6} step={1} value={pitch} onChange={setPitch} />
               <Text size={11} color="secondary">
                 {pitch ? (pitch > 0 ? `+${pitch}` : `${pitch}`) : t("tts.pitchOriginal")}
               </Text>
             </div>
-          </HStack>
+          </div>
           {setKey === "custom" && (
             <TextArea
               label={t("loop.set.custom")}
@@ -410,7 +410,7 @@ export function LoopView() {
 
       {rows.length > 0 && (
         <Card>
-          <div style={{ overflowX: "auto" }}>
+          <div className="evl-table-wrap">
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
               <thead>
                 <tr>

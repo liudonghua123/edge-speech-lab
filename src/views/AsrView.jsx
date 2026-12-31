@@ -453,7 +453,7 @@ export function AsrView() {
 
       <Card>
         <VStack gap={12}>
-          <HStack gap={12} wrap="wrap" alignItems="center">
+          <HStack gap={8} wrap="wrap">
             <Button
               variant={recording ? "destructive" : "primary"}
               label={recording ? t("asr.micStop") : t("asr.mic")}
@@ -474,33 +474,38 @@ export function AsrView() {
                 onChange={(e) => e.target.files[0] && transcribeFile(e.target.files[0])}
               />
             </label>
-            <div style={{ minWidth: 200 }}>
-              <select
-                value={modelIndex}
-                onChange={(e) => setModelIndex(e.target.value)}
-                disabled={!ready}
-                style={{
-                  width: "100%",
-                  padding: "6px 8px",
-                  borderRadius: 8,
-                  border: "1px solid rgba(127,127,127,.35)",
-                  background: "transparent",
-                  color: "inherit",
-                  fontSize: 13,
-                }}
-              >
-                {TINYASR_MODELS.map((m, i) => (
-                  <option key={m.file} value={i}>
-                    {m.name}（{m.local ? t("common.builtIn") : `${m.mb} MB`}）
-                  </option>
-                ))}
-              </select>
+          </HStack>
+          <div className="evl-param-row">
+            <div className="evl-param">
+              <label className="evl-param-label">
+                <select
+                  value={modelIndex}
+                  onChange={(e) => setModelIndex(e.target.value)}
+                  disabled={!ready}
+                  style={{
+                    width: "100%",
+                    padding: "6px 8px",
+                    borderRadius: 8,
+                    border: "1px solid rgba(127,127,127,.35)",
+                    background: "transparent",
+                    color: "inherit",
+                    fontSize: 13,
+                  }}
+                >
+                  {TINYASR_MODELS.map((m, i) => (
+                    <option key={m.file} value={i}>
+                      {m.name}（{m.local ? t("common.builtIn") : `${m.mb} MB`}）
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
-            <div style={{ minWidth: 130 }}>
+            <div className="evl-param">
               <select
                 value={lang}
                 onChange={(e) => setLang(e.target.value)}
                 disabled={!ready}
+                aria-label={t("loop.lang")}
                 style={{
                   width: "100%",
                   padding: "6px 8px",
@@ -518,7 +523,7 @@ export function AsrView() {
                 ))}
               </select>
             </div>
-            <div style={{ minWidth: 140 }}>
+            <div className="evl-param">
               <Slider label={t("asr.beam")} min={1} max={4} step={1} value={beam} onChange={setBeam} />
             </div>
             <Switch label={t("asr.auto")} isSelected={auto} onChange={setAuto} />
@@ -536,7 +541,7 @@ export function AsrView() {
             >
               {t("asr.clear")}
             </Button>
-          </HStack>
+          </div>
           <div className="evl-status" data-level={status.level}>
             {status.text}
           </div>
