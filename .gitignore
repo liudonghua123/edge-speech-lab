@@ -1,0 +1,6 @@
+# 工作区私有元数据，不属于演示项目
+.workbuddy/
+
+# 系统杂项
+.DS_Store
+Thumbs.db

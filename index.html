@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>边缘语音实验室：mili-tts × tinyasr 纯浏览器演示</title>
+<meta name="description" content="中文语音合成 mili-tts 与多语种语音识别 tinyasr 都在浏览器里用 WebAssembly 运行，文字和音频不出本机。">
+<meta name="theme-color" content="#101614">
+<link rel="stylesheet" href="assets/css/app.css">
+<script>
+  // 模块加载失败或未捕获的异常会显示在页面顶部，方便定位（控制台里也有）。
+  window.__fatal = (text) => {
+    let box = document.getElementById("fatal");
+    if (!box) {
+      box = document.createElement("pre");
+      box.id = "fatal";
+      box.style.cssText = "margin:0;padding:10px 16px;background:#fbe7e4;color:#c0392b;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;border-bottom:1px solid #c0392b";
+      document.body.prepend(box);
+    }
+    box.textContent = "出错了：" + text;
+    document.title = "⚠ 出错 · " + document.title;
+  };
+  addEventListener("error", (e) => window.__fatal(e.message || (e.error && e.error.stack) || String(e.filename)));
+  addEventListener("unhandledrejection", (e) => window.__fatal((e.reason && (e.reason.stack || e.reason.message)) || String(e.reason)));
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">
+    <span class="dot tts"></span><span class="dot asr"></span>
+    <b>边缘语音实验室</b>
+    <i>mili-tts × tinyasr</i>
+  </a>
+  <nav class="tabs" id="tabs">
+    <button data-view="overview" class="on">概览</button>
+    <button data-view="tts">TTS 合成</button>
+    <button data-view="asr">ASR 识别</button>
+    <button data-view="loop">闭环评测</button>
+    <a href="docs.html">文档</a>
+    <a href="selftest.html">自检</a>
+  </nav>
+  <div class="env" id="env" aria-label="运行环境"></div>
+</header>
+
+<main>
+  <!-- ============================== 概览 ============================== -->
+  <section class="view on" id="view-overview">
+    <div class="hero">
+      <h1>把「说」和「听」都搬进浏览器</h1>
+      <p class="lead">
+        <b>mili-tts</b> 把中文写成 24 kHz 的声音，<b>tinyasr</b> 把 75 种语言的声音写回文字。
+        两个模型都以 WebAssembly 的形式在这台设备上运行，文字和音频一个字节都不上传。
+      </p>
+      <div class="figures">
+        <div><strong>5.1 MB</strong><p>一个中文声音的模型，450 万参数</p></div>
+        <div><strong>37 MB</strong><p>一个中文识别模型的下载体积，覆盖简繁两种写法</p></div>
+        <div><strong>0 字节</strong><p>上传到服务器的文字与音频</p></div>
+      </div>
+      <div class="cta">
+        <button class="primary" data-goto="tts">先听一句</button>
+        <button data-goto="asr">再听回来</button>
+        <button data-goto="loop">跑一遍闭环评测</button>
+        <a class="ghost" href="docs.html">读完整文档 →</a>
+      </div>
+    </div>
+
+    <h2>两个模型，各自做什么</h2>
+    <div class="cards two">
+      <article class="card tts">
+        <h3><span class="dot tts"></span>mili-tts · 中文语音合成</h3>
+        <p>写一句中文，它在你的浏览器里读出来。三个声音：苏晴、林溪（女声），陆川（男声）。</p>
+        <ul class="facts">
+          <li>纯 Rust 中文前端：数字、单位、日期归一化，jieba 分词，变调，儿化</li>
+          <li>可选的 2.0 MB 神经网络前端 <code>mili-yomi-zh</code> 决定多音字读音与停顿</li>
+          <li>4.5M 参数声学模型 + 源-滤波器声码器，输出 24 kHz</li>
+          <li>浏览器单线程约为实时的 30 倍；一个声音 + 前端共占 72 MiB 内存</li>
+          <li>Apache-2.0，模型与声音可商用；可用 <code>add-voice</code> 训练自己的声音</li>
+        </ul>
+        <p class="links"><a href="https://github.com/kevinzhow/mili-tts">GitHub</a> · <a href="https://huggingface.co/kevinzhow/mili-tts">Hugging Face</a> · <button class="link" data-goto="tts">打开合成台</button></p>
+      </article>
+      <article class="card asr">
+        <h3><span class="dot asr"></span>tinyasr · 多语种语音识别</h3>
+        <p>录一段话或丢一个音视频文件，它在这台设备上写回文字。75 种语言，40 个量化模型。</p>
+        <ul class="facts">
+          <li>INT4 Zipformer，每个模型 30–38 MiB（gzip），运行内存约 120 MiB</li>
+          <li>流式识别 + 整段二次解码；自带 Silero VAD 与句末判定</li>
+          <li>输出标点、大小写、逐词时间戳；<code>tinypar</code> 自动分段</li>
+          <li>单线程 WebAssembly 约 65 倍实时，4 线程可达 90 倍以上</li>
+          <li>附 <code>tinylid</code> 语种识别（78 类，约 4 MiB），可先判语种再识别</li>
+        </ul>
+        <p class="links"><a href="https://github.com/dkaraush/tinyasr">GitHub</a> · <a href="https://huggingface.co/TelegramMessenger/TinyASR">Hugging Face</a> · <button class="link" data-goto="asr">打开识别台</button></p>
+      </article>
+    </div>
+
+    <h2>合起来能做什么</h2>
+    <div class="cards three">
+      <article class="card">
+        <h3>合成 → 识别闭环</h3>
+        <p>用 mili-tts 念一段文字，把声音直接喂给 tinyasr，看它听回多少字。字错误率既是合成质量的体检，也是识别器的压力测试。</p>
+        <p><button class="link" data-goto="loop">去闭环评测 →</button></p>
+      </article>
+      <article class="card">
+        <h3>离线听写与字幕</h3>
+        <p>会议录音、采访、视频文件，拖进页面就出带时间戳的文字，可导出 TXT / SRT。全程不联网，适合不能上传音频的场景。</p>
+        <p><button class="link" data-goto="asr">去识别台 →</button></p>
+      </article>
+      <article class="card">
+        <h3>语音交互原型</h3>
+        <p>没有后端也能做「机器说、人听」的演示：TTS 播报提示，ASR 收用户回答，状态机在页面里跑。产品评审不用先搭服务。</p>
+        <p><button class="link" data-goto="tts">去合成台 →</button></p>
+      </article>
+    </div>
+
+    <h2>在本机跑起来</h2>
+    <ol class="steps">
+      <li>
+        <b>起一个静态服务</b>
+        <pre><code>node serve.mjs          # http://localhost:8080 ，带 COOP/COEP 头
+# 或者任何静态服务器：python -m http.server 8080</code></pre>
+        <p>仓库里已经带好常用模型（<code>vendor/</code>），不需要额外下载。</p>
+      </li>
+      <li>
+        <b>打开页面，按需加载</b>
+        <pre><code>TTS：前端 2.0 MB + 一个声音 5.1 MB + wasm 3.7 MB
+ASR：wasm 0.9 MB + VAD 1.9 MB + 分段 0.7 MB + 模型 37 MB</code></pre>
+        <p>第一次加载后会进 Cache Storage，之后离线可用。</p>
+      </li>
+      <li>
+        <b>想要更多语种</b>
+        <pre><code>node scripts/fetch-assets.mjs --model ja.tzf yue.tzf   # 约 37 MB 一个</code></pre>
+        <p>没下载的模型在页面里会走镜像按需拉取（GitHub 代理 / hf-mirror）。</p>
+      </li>
+    </ol>
+
+    <h2>这台设备的能力</h2>
+    <div class="envbox" id="envbox"></div>
+    <p class="hint">
+      多线程识别需要页面处于「跨源隔离」状态（<code>Cross-Origin-Opener-Policy: same-origin</code> 与
+      <code>Cross-Origin-Embedder-Policy: require-corp</code>）。<code>serve.mjs</code> 会带上这两个头；
+      部署到 GitHub Pages 之类的静态托管时，页面会自动注册 <code>sw.js</code> 来补这两个头。
+      没有隔离也能跑，只是识别退回单线程。
+    </p>
+
+    <h2>先看哪一页</h2>
+    <div class="cards three">
+      <article class="card"><h3>想听效果</h3><p>「TTS 合成」里点一句示例，看每个字的拼音、音高曲线和合成耗时。</p></article>
+      <article class="card"><h3>想试识别</h3><p>「ASR 识别」里点录音，或把音频文件拖进页面，逐词时间戳可以点击回放。</p></article>
+      <article class="card"><h3>想看数据</h3><p>「闭环评测」批量合成并识别，表格里是每句的字错误率与两个模型的实时倍数。</p></article>
+    </div>
+  </section>
+
+  <!-- ============================== TTS ============================== -->
+  <section class="view" id="view-tts">
+    <div class="panel">
+      <h2>中文语音合成 <small>mili-tts</small></h2>
+      <p class="hint">模型在 Web Worker 里运行，文字不会离开这台设备。第一次要下载约 11 MB。</p>
+
+      <label class="field">
+        <span>要读的文字</span>
+        <textarea id="tts-text" rows="3" maxlength="400" spellcheck="false">一行人去中国银行，行长出来迎接。</textarea>
+      </label>
+      <div class="samples" id="tts-samples">
+        <button type="button">一行人去中国银行，行长出来迎接。</button>
+        <button type="button">吉他弹得真好，掌声响了很久。</button>
+        <button type="button">红凤凰，粉凤凰，红粉凤凰，花凤凰。</button>
+        <button type="button">你吃饭了吗？外面下雨了，记得带伞。</button>
+        <button type="button">今天是2026年12月31日，下午三点半开会。</button>
+        <button type="button">这个模型只有五兆，却能读出四声。</button>
+        <button type="button">重要的事情说三遍：不要，不要，不要。</button>
+      </div>
+
+      <div class="controls">
+        <fieldset class="voices" id="tts-voices">
+          <legend>声音</legend>
+          <label><input type="radio" name="tts-voice" value="0" checked> 苏晴 <em>女声</em></label>
+          <label><input type="radio" name="tts-voice" value="1"> 陆川 <em>男声</em></label>
+          <label><input type="radio" name="tts-voice" value="2"> 林溪 <em>女声</em></label>
+        </fieldset>
+        <label class="slider">语速 <input id="tts-speed" type="range" min="0.6" max="1.6" step="0.1" value="1"><output id="tts-speed-out">1.0×</output></label>
+        <label class="slider">音高 <input id="tts-pitch" type="range" min="-6" max="6" step="1" value="0"><output id="tts-pitch-out">原声</output></label>
+        <label class="slider">随机种子 <input id="tts-seed" type="number" min="0" max="4294967295" step="1" value="0"></label>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="tts-speak">读出来</button>
+        <button id="tts-stop" disabled>停止</button>
+        <button id="tts-read">只看读音</button>
+        <a id="tts-save" class="ghost" download="mili-tts.wav" hidden>保存 WAV</a>
+        <button id="tts-to-loop" class="ghost">送去闭环评测 →</button>
+      </div>
+      <p class="status" id="tts-status" role="status">正在准备…</p>
+
+      <div class="reading" id="tts-reading" aria-live="off"></div>
+
+      <div class="charts">
+        <figure>
+          <figcaption>波形与逐字时长</figcaption>
+          <canvas id="tts-wave" width="960" height="120"></canvas>
+        </figure>
+        <figure>
+          <figcaption>音高曲线 f0（Hz，清音为 0）</figcaption>
+          <canvas id="tts-f0" width="960" height="140"></canvas>
+        </figure>
+      </div>
+      <dl class="stats" id="tts-stats"></dl>
+    </div>
+  </section>
+
+  <!-- ============================== ASR ============================== -->
+  <section class="view" id="view-asr">
+    <div class="panel">
+      <h2>语音识别 <small>tinyasr</small></h2>
+      <p class="hint">录音或拖入音频/视频文件。音频不出这台设备，模型按需下载后缓存在本机。</p>
+
+      <div class="controls">
+        <button class="primary" id="asr-mic" disabled>● 录音</button>
+        <label class="file">转写文件…<input type="file" id="asr-file" accept="audio/*,video/*" disabled></label>
+        <select id="asr-model" disabled></select>
+        <select id="asr-lang" disabled></select>
+        <label class="check"><input type="checkbox" id="asr-auto" checked> 自动判语种（tinylid）</label>
+        <label class="slider">束宽 <select id="asr-beam"><option value="1">1（最快）</option><option value="4" selected>4（默认，更准）</option></select></label>
+        <button id="asr-clear" disabled>清空</button>
+      </div>
+
+      <details class="context">
+        <summary>上下文偏置（专有名词更容易写对）</summary>
+        <div class="controls">
+          <label class="field small"><span>标题</span><input id="asr-ctx-title" placeholder="例如：边缘语音实验室评审"></label>
+          <label class="field small"><span>简介</span><input id="asr-ctx-desc" placeholder="例如：讨论 mili-tts、tinyasr、Zipformer"></label>
+          <label class="field small"><span>权重</span><input id="asr-ctx-score" type="number" step="0.5" value="1.5"></label>
+        </div>
+        <p class="hint">对应 <code>tinyasr_session_set_context</code>：标题优先级最高，常见词会被自动过滤。留空即关闭。</p>
+      </details>
+
+      <p class="status" id="asr-status" role="status">正在准备…</p>
+      <p class="lid" id="asr-lid" hidden></p>
+      <audio id="asr-player" controls hidden></audio>
+      <div class="out" id="asr-out"><span class="empty">转写结果会出现在这里。可以点录音，也可以把音频或视频文件拖到页面上。</span></div>
+      <div class="actions">
+        <button id="asr-save-wav" hidden>保存录音 WAV</button>
+        <button id="asr-export-txt" disabled>导出 TXT</button>
+        <button id="asr-export-srt" disabled>导出 SRT</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== 闭环 ============================== -->
+  <section class="view" id="view-loop">
+    <div class="panel">
+      <h2>合成 → 识别闭环评测 <small>mili-tts → tinyasr</small></h2>
+      <p class="hint">
+        每一句先用 mili-tts 合成 24 kHz 声音，重采样到 16 kHz 后交给 tinyasr 识别，再和原文逐字对齐算字错误率（CER）。
+        数字、英文和标点不参与比对。
+      </p>
+
+      <div class="controls">
+        <label class="field small"><span>测试集</span>
+          <select id="loop-set">
+            <option value="everyday">日常句子（8 句）</option>
+            <option value="polyphone">多音字（8 句）</option>
+            <option value="hard">重复与绕口令（6 句）</option>
+            <option value="custom">自定义文本</option>
+          </select>
+        </label>
+        <label class="field small"><span>识别模型</span>
+          <select id="loop-model"></select>
+        </label>
+        <label class="field small"><span>识别语言</span>
+          <select id="loop-lang"></select>
+        </label>
+        <label class="field small"><span>束宽</span>
+          <select id="loop-beam"><option value="1">1</option><option value="4" selected>4</option></select>
+        </label>
+      </div>
+      <div class="controls">
+        <fieldset class="voices" id="loop-voices">
+          <legend>声音</legend>
+          <label><input type="radio" name="loop-voice" value="0" checked> 苏晴</label>
+          <label><input type="radio" name="loop-voice" value="1"> 陆川</label>
+          <label><input type="radio" name="loop-voice" value="2"> 林溪</label>
+        </fieldset>
+        <label class="slider">语速 <input id="loop-speed" type="range" min="0.6" max="1.6" step="0.1" value="1"><output id="loop-speed-out">1.0×</output></label>
+        <label class="slider">音高 <input id="loop-pitch" type="range" min="-6" max="6" step="1" value="0"><output id="loop-pitch-out">原声</output></label>
+        <label class="check"><input type="checkbox" id="loop-keep"> 保留每句音频（可回放）</label>
+        <label class="check" title="tinyasr 会把数字写成阿拉伯数字（ITN），和原文的中文数字对不上；勾上后比对时两边都去掉数字"><input type="checkbox" id="loop-ignore-numbers"> 忽略数字写法差异</label>
+      </div>
+      <label class="field" id="loop-custom-wrap" hidden>
+        <span>自定义文本（每行一句）</span>
+        <textarea id="loop-custom" rows="4" spellcheck="false">今天的会议改到下午三点。
+请把这份文件发到我的邮箱。</textarea>
+      </label>
+
+      <div class="actions">
+        <button class="primary" id="loop-run">开始评测</button>
+        <button id="loop-stop" disabled>停止</button>
+        <button id="loop-export" disabled>导出 CSV</button>
+      </div>
+      <p class="status" id="loop-status" role="status">选好测试集后点「开始评测」。</p>
+
+      <div class="summary" id="loop-summary" hidden></div>
+      <figure class="chart" id="loop-chart-wrap" hidden>
+        <figcaption>每句字错误率（越低越好）</figcaption>
+        <div id="loop-chart"></div>
+      </figure>
+      <div class="tablewrap">
+        <table class="results" id="loop-table" hidden>
+          <thead>
+            <tr><th>#</th><th>参考文本</th><th>识别结果</th><th>错字</th><th>CER</th><th>合成</th><th>识别</th><th>回放</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>
+    模型与代码来自 <a href="https://github.com/kevinzhow/mili-tts">kevinzhow/mili-tts</a> 与
+    <a href="https://github.com/dkaraush/tinyasr">dkaraush/tinyasr</a>，均为 Apache-2.0；
+    Silero VAD 为 MIT。详见 <a href="docs.html#license">许可与合规</a>。
+  </p>
+</footer>
+
+<script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
