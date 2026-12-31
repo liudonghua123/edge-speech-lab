@@ -1,13 +1,9 @@
 /* Astryx 管不到的部分：画布、driver.js 弹层、少量布局微调。 */
+/* 颜色用 light-dark()：Astryx 的 Theme 在根上维护 color-scheme（含 system 模式），自动跟随。 */
 
 :root {
-  --evl-tts: #1c6b4a;
-  --evl-asr: #2f6fde;
-}
-
-[data-theme="dark"] {
-  --evl-tts: #3ea181;
-  --evl-asr: #7ba4f0;
+  --evl-tts: light-dark(#1c6b4a, #3ea181);
+  --evl-asr: light-dark(#2f6fde, #7ba4f0);
 }
 
 .evl-wave {
@@ -91,12 +87,9 @@
   opacity: 0.6;
 }
 .evl-ins {
-  color: #c0392b;
+  color: light-dark(#c0392b, #ff8a80);
   text-decoration: none;
   font-weight: 600;
-}
-[data-theme="dark"] .evl-ins {
-  color: #ff8a80;
 }
 
 /* CER 条形图 */
@@ -117,13 +110,10 @@
 .evl-bars .evl-bar-fill {
   height: 100%;
   border-radius: 4px;
-  background: #c0392b;
-}
-[data-theme="dark"] .evl-bars .evl-bar-fill {
-  background: #ff8a80;
+  background: light-dark(#c0392b, #ff8a80);
 }
 .evl-bars .evl-bar-fill.zero {
-  background: #2e9e6b;
+  background: light-dark(#2e9e6b, #58c493);
 }
 
 /* driver.js 弹层跟随主题 */
@@ -149,17 +139,11 @@
   font-size: 13px;
 }
 .evl-status[data-level="ok"] {
-  color: #2e9e6b;
+  color: light-dark(#2e9e6b, #58c493);
 }
 .evl-status[data-level="error"] {
-  color: #c0392b;
+  color: light-dark(#c0392b, #ff8a80);
 }
 .evl-status[data-level="busy"] {
   opacity: 0.85;
-}
-[data-theme="dark"] .evl-status[data-level="ok"] {
-  color: #58c493;
-}
-[data-theme="dark"] .evl-status[data-level="error"] {
-  color: #ff8a80;
 }

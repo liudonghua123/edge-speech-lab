@@ -19,21 +19,6 @@ const Ctx = createContext(null);
 
 export function ThemeProvider({ children }) {
   const [mode, setMode] = useState(initialMode);
-  const [resolved, setResolved] = useState(() =>
-    mode === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : mode,
-  );
-
-  useEffect(() => {
-    if (mode !== "system") {
-      setResolved(mode);
-      return;
-    }
-    const query = matchMedia("(prefers-color-scheme: dark)");
-    const update = () => setResolved(query.matches ? "dark" : "light");
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, [mode]);
 
   useEffect(() => {
     try {
@@ -45,11 +30,12 @@ export function ThemeProvider({ children }) {
 
   const change = useCallback((next) => setMode(next), []);
 
-  const value = useMemo(() => ({ mode, resolved, change }), [mode, resolved, change]);
+  const value = useMemo(() => ({ mode, change }), [mode, change]);
 
   return (
     <Ctx.Provider value={value}>
-      <Theme theme={neutralTheme} mode={resolved}>
+      {/* Astryx 原生支持 system 模式（跟随页面 color-scheme），并在根上同步 data-theme */}
+      <Theme theme={neutralTheme} mode={mode}>
         {children}
       </Theme>
     </Ctx.Provider>
